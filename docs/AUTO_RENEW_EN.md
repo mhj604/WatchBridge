@@ -1,5 +1,7 @@
 # Automatic renewal with a free Apple account
 
+> **Current configuration since 2026-11-29: one-minute availability checks and automatic retries whenever the Mac can reach the Watch.** This replaces weekly-only scheduling. Renewal and installation completed, with new expiration **December 6, 15:22 KST**. [Current setup and behavior](CONNECTED_RENEWAL_EN.md). November 13–18 weekly descriptions below are historical.
+
 > Current baseline (2026-11-18): Android **0.6.20 / 42**, Watch **0.5.28 / 62**. [Versions, downloads and work status](CURRENT_STATUS_EN.md). Dated/version-specific sections below retain historical observations.
 
 [한국어](AUTO_RENEW_KO.md) · **English** · [Documentation](README.md)

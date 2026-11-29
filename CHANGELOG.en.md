@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 — Connection-opportunity signing renewal
+
+Replace weekly-only scheduling with login startup and 60-second eligibility checks. Retry unavailable/locked devices and pending installation/notice delivery. Skip reissuance for 24 hours after success unless expiration is within a day. Share the execution lock to avoid interrupting an active renewal; availability checks do not prevent idle sleep. Actual renewal, installation, background launch and both completion receipts succeeded, extending expiry to **December 6, 15:22 KST**. App version, registration and vehicle settings remain intact. [Current setup](docs/CONNECTED_RENEWAL_EN.md).
+
 ## 2026-11-25 — Watch 0.5.33 / build 67 · Foreground entry and notification content
 
 Custom source-icon notification-content taps no longer perform the default main-screen launch. Freeze initial foreground context separately and distinguish notification presentation, disappearance, dismissal, location-object creation and SwiftUI entry markers. Preserve BLE, location-session lifetime, registration and vehicle assignments. Installed after the initial developer-channel failure; the new process connected/authenticated without an app-launch command. Complete unexpected-opening resolution is not established. [REA investigation](docs/FOREGROUND_ENTRY_0.5.33_EN.md) · [Deployment](docs/DEPLOYMENT_0.5.33_EN.md).

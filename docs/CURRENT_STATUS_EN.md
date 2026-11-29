@@ -1,12 +1,14 @@
 # Current versions and remaining work
 
+**2026-11-29: connection-opportunity renewal deployed and renewal completed.** Check reachability/unlock every minute and retry automatically. Skip reissuance for 24 hours after success unless expiration is within a day. App/widget remain 0.5.33 / 67; new expiration is **December 6, 15:22 KST**. The Watch recorded scheduling its completion notice and the phone acknowledged the same new receipt. [Current renewal setup](CONNECTED_RENEWAL_EN.md).
+
 **2026-11-25: Watch 0.5.33 / build 67 installed.** Custom notification-content handling and initial foreground snapshots are applied. The new process recorded Bluetooth restoration, connection and authentication without an app-launch command; registration and vehicle settings are preserved. The first OS trigger remains unknown. [Deployment and observation scope](DEPLOYMENT_0.5.33_EN.md).
 
 **2026-11-24: Watch 0.5.32 / build 66 installed**; Android remains 0.6.23 / code 45. The developer channel recovered, original records were preserved and the update installed in place. App-owned state records background connection/authentication and preserved registration/vehicle settings. [Deployment](DEPLOYMENT_0.5.32_EN.md).
 
 This installs [automatic vehicle-panel evidence](VEHICLE_EVIDENCE_0.5.32_EN.md) and [retained-panel cleanup](VEHICLE_PANEL_0.5.31_EN.md). The first-opening cause remains unresolved. The earlier November 23 deployment block is superseded by this installation.
 
-Provisioning still expires **2026-11-27 19:52 KST**. Expiration did not extend, so no new renewal notice was created. Private weekly source and installed metadata now match build 67. [Renewal notifications](RENEWAL_NOTIFICATIONS_0.5.29_EN.md).
+The November 25 expiration was November 27 at 19:52 KST. Actual renewal on November 29 extended it to **December 6, 15:22 KST**. Renewal source and installation remain build 67. [Renewal notifications](RENEWAL_NOTIFICATIONS_0.5.29_EN.md).
 
 [Watch 0.5.28 locked-callback and range-recovery improvements](RANGE_RECOVERY_0.5.28_EN.md). The preceding Android 0.6.22 update addressed connection resynchronization. [Investigation, changes and deployment](CONNECTION_RESYNC_0.6.22_EN.md).
 
@@ -50,7 +52,7 @@ Version 0.6.22 also includes button-free automatic GATT recovery for the unclaim
 | Documentation version drift | Current guides use this page; historical records are separate. |
 | Connection persistence/recovery | **Physical returns: 3/3 succeeded.** Three controlled radio interruptions and a subsequent ten-minute observation also passed. Investigate any new symptoms using app-owned records while retaining registration. |
 | Multi-hour passcode lock | **Added back to remaining work.** Check whether authentication and new-notification delivery persist or automatically recover after several hours/overnight passcode lock, without opening the app or refreshing. This differs from the ten-minute observation; no additional test has been performed yet. |
-| Free automatic signing renewal | **Active.** A configured weekly Mac task is different from watch-only renewal. A usable free renewal-and-application path using only watch internet has not been established. [Renewal conditions](AUTO_RENEW_EN.md). |
+| Free automatic signing renewal | **Connection-opportunity retries applied; renewal succeeded.** One-minute checks with a 24-hour post-success issuance interval. Watch-internet-only renewal without a Mac remains unavailable. [Current setup](CONNECTED_RENEWAL_EN.md). |
 | Unexpected main-screen display | **Build 67 installed; initial cause under investigation.** Notification-content handling and initial foreground snapshots are applied. Complete resolution is not established. [Deployment and remaining scope](DEPLOYMENT_0.5.33_EN.md). |
 
 Restoration after OS process termination is an untested reference condition, not a newly discovered fault, and is excluded from the agreed required task list.

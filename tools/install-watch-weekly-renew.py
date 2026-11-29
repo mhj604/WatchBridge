@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Install WatchBridge's once-weekly macOS LaunchAgent without running renewal now."""
+"""Install WatchBridge's Mac connection checks (or optional legacy weekly schedule)."""
 import argparse
 import datetime as dt
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -27,12 +28,19 @@ def save_json(path, value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT)
+    parser.add_argument('--mode', choices=['connected','weekly'], default='connected',
+                        help='Check for a connected watch regularly (default) or use the legacy weekly schedule')
+    parser.add_argument('--check-interval', type=int, default=60, help='Seconds between connection checks (minimum 30)')
+    parser.add_argument('--minimum-renew-hours', type=int, default=24,
+                        help='Minimum time between successful renewals unless expiry is within 24 hours')
     parser.add_argument('--weekday', type=int, choices=range(1, 8), default=5,
                         help='Local weekday: Monday=1 ... Sunday=7 (default Friday)')
     parser.add_argument('--hour', type=int, choices=range(24), default=16)
     parser.add_argument('--minute', type=int, choices=range(60), default=0)
-    parser.add_argument('--remove', action='store_true', help='Remove only this weekly schedule')
+    parser.add_argument('--remove', action='store_true', help='Remove only this renewal schedule')
     args = parser.parse_args()
+    if args.check_interval < 30: parser.error('--check-interval must be at least 30 seconds')
+    if not 1 <= args.minimum_renew_hours <= 168: parser.error('--minimum-renew-hours must be 1..168')
     config_path = args.config.expanduser().resolve()
     config = json.loads(config_path.read_text())
     folder = Path(config['state_dir']).expanduser().resolve()
@@ -48,8 +56,15 @@ def main():
         if config.get('scheduler', {}).get('label') == LABEL:
             config['scheduler']['enabled'] = False
             save_json(config_path, config)
-        print(json.dumps({'status': 'weekly_schedule_removed', 'registration_preserved': True}))
+        print(json.dumps({'status': 'renewal_schedule_removed', 'registration_preserved': True}))
         return
+
+    # Never unload a job while it is moving profiles, building or installing.
+    installation_lock = (folder / 'run.lock').open('a')
+    try:
+        fcntl.flock(installation_lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        parser.exit(1,'Renewal is currently running. Retry schedule installation after it finishes.\n')
 
     source_repo = Path(__file__).resolve().parent.parent
     revision = command('/usr/bin/git', '-C', str(source_repo), 'rev-parse', 'HEAD').stdout.strip()
@@ -68,13 +83,17 @@ def main():
     shutil.copy2(config_path, backup)
     backup.chmod(0o600)
     config['repo'] = str(snapshot)
-    # The LaunchAgent runs once per week. This threshold does not create polling;
-    # it lets that single scheduled run renew even after an intervening app update.
+    # Retain the seven-day refresh window. Connected mode refreshes at most
+    # daily rather than rebuilding on each one-minute availability check.
     config['renew_before_hours'] = 168
+    config['minimum_renew_interval_hours'] = args.minimum_renew_hours if args.mode == 'connected' else 0
     config['scheduler'] = {'kind': 'launchd', 'label': LABEL, 'enabled': True,
-                           'interval_days': 7, 'weekday': args.weekday,
-                           'hour': args.hour, 'minute': args.minute,
+                           'mode': args.mode,
                            'source_repo': str(source_repo), 'source_revision': revision}
+    if args.mode == 'connected':
+        config['scheduler']['check_interval_seconds'] = args.check_interval
+    else:
+        config['scheduler'].update(interval_days=7,weekday=args.weekday,hour=args.hour,minute=args.minute)
     save_json(config_path, config)
 
     agent.parent.mkdir(parents=True, exist_ok=True)
@@ -82,15 +101,18 @@ def main():
         shutil.copy2(agent, folder / 'weekly-agent-before-install.plist')
     plist = {
         'Label': LABEL,
-        'ProgramArguments': ['/usr/bin/caffeinate', '-i', '/usr/bin/python3', str(runner),
+        'ProgramArguments': ['/usr/bin/python3', str(runner),
                              '--config', str(config_path)],
-        'StartCalendarInterval': {'Weekday': args.weekday, 'Hour': args.hour, 'Minute': args.minute},
         'LimitLoadToSessionType': 'Aqua',
         'EnvironmentVariables': {'PYTHONUNBUFFERED': '1', 'PATH': '/usr/bin:/bin:/usr/sbin:/sbin'},
         'StandardOutPath': str(folder / 'weekly.stdout.log'),
         'StandardErrorPath': str(folder / 'weekly.stderr.log'),
     }
-    # No RunAtLoad, KeepAlive, StartInterval, --force or short-interval retry job.
+    if args.mode == 'connected':
+        plist.update(StartInterval=args.check_interval,RunAtLoad=True)
+    else:
+        plist['StartCalendarInterval'] = {'Weekday':args.weekday,'Hour':args.hour,'Minute':args.minute}
+    # One existing job only: replacing the weekly trigger never duplicates it.
     temporary = agent.with_suffix('.tmp')
     temporary.write_bytes(plistlib.dumps(plist))
     temporary.chmod(0o600)
@@ -98,9 +120,9 @@ def main():
     subprocess.run(['/bin/launchctl', 'bootout', job], capture_output=True)
     command('/bin/launchctl', 'enable', job)
     command('/bin/launchctl', 'bootstrap', launch_domain, str(agent))
-    print(json.dumps({'status': 'weekly_schedule_installed', 'weekday': args.weekday,
-                      'hour': args.hour, 'minute': args.minute, 'interval_days': 7,
-                      'agent': str(agent), 'renewal_run_now': False}, ensure_ascii=False))
+    print(json.dumps({'status': 'renewal_schedule_installed', 'mode': args.mode,
+                      'schedule': config['scheduler'], 'agent': str(agent),
+                      'renewal_run_now': args.mode == 'connected'}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

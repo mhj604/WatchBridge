@@ -38,6 +38,10 @@ class Renewal:
         self.device=config['device'];self.bundle=config['bundle_id']
     def finish(self,status,**values):
         self.state.update(status=status,checked_at=stamp(now()),**values);save(self.state_path,self.state)
+        if status=='renewed':
+            self.state['last_completed_renewal']={'at':self.state['checked_at'],
+                'installed_at':self.state['installed_at'],'profiles':self.state['installed_profiles']}
+            save(self.state_path,self.state)
         result={'status':status,'expires':min(self.state.get('installed_profiles',{}).values(),default=None)}
         result.update(values);print(json.dumps(result,ensure_ascii=False));return 0
     def command(self,args,timeout=30):
@@ -77,12 +81,22 @@ class Renewal:
     def run(self,force=False):
         current=now();installed=self.state['installed_profiles'];minimum=min(date(x) for x in installed.values())
         due=minimum<=current+dt.timedelta(hours=self.config.get('renew_before_hours',72))
+        # Frequent connection checks must not become repeated profile issuance.
+        # Preserve urgent renewal and pending completion/launch retries below.
+        last_install=self.state.get('installed_at')
+        spacing=self.config.get('minimum_renew_interval_hours',0)
+        if due and spacing and last_install and minimum>current+dt.timedelta(hours=24):
+            due=current-date(last_install)>=dt.timedelta(hours=spacing)
         notice_pending=bool(self.state.get('completion_notice')) and not self.state.get('completion_notice_copied')
         if not due and not force and not self.state.get('pending_launch') and not notice_pending:
             return self.finish('not_due')
         lock=self.unlocked()
         if lock is None:return self.finish('waiting_watch_connection')
         if not lock:return self.finish('waiting_watch_unlock')
+        # Availability checks must not hold the Mac awake all day. Only an
+        # unlocked, reachable watch starts a process-bound idle-sleep assertion.
+        subprocess.Popen(['/usr/bin/caffeinate','-i','-w',str(os.getpid())],
+                         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         if notice_pending:
             if not self.deliver_completion_notice():return self.finish('renewed_waiting_completion_notice')
             if not due and not force and not self.state.get('pending_launch'):return self.finish('completion_notice_delivered')
