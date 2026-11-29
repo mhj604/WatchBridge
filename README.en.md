@@ -71,7 +71,7 @@ The current release clears old notifications on every reconnection, restarts pho
 watchOS suspension, force-quit, runtime budgets, Bluetooth range, Focus, and notification permission affect delivery. Location keepalive can increase battery use. Development signing may expire and require rebuilding. Replies and bidirectional read/delete synchronization are not implemented. Notification text, private keys, device logs, and location coordinates are not published in this repository; location coordinates are not retained or transmitted by keepalive.
 
 
-The Mac checks renewal eligibility every minute and automatically retries when the Watch is reachable and unlocked. Successful installation starts a 24-hour reissuance interval; urgent expiration bypasses it. Codex need not be running. See [automatic renewal and connection requirements](docs/CONNECTED_RENEWAL_EN.md).
+The Mac attempts renewal **daily at 2 PM**. An unreachable or locked Watch is retried at the next day's scheduled run. Codex need not be running. See [automatic renewal and connection requirements](docs/DAILY_RENEWAL_EN.md).
 
 ## Build or contribute
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install WatchBridge's Mac connection checks (or optional legacy weekly schedule)."""
+"""Install WatchBridge's daily Mac renewal (or optional connection/weekly checks)."""
 import argparse
 import datetime as dt
 import fcntl
@@ -28,17 +28,19 @@ def save_json(path, value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT)
-    parser.add_argument('--mode', choices=['connected','weekly'], default='connected',
-                        help='Check for a connected watch regularly (default) or use the legacy weekly schedule')
+    parser.add_argument('--mode', choices=['daily','connected','weekly'], default='daily',
+                        help='Daily renewal (default), regular connection checks, or legacy weekly schedule')
     parser.add_argument('--check-interval', type=int, default=60, help='Seconds between connection checks (minimum 30)')
     parser.add_argument('--minimum-renew-hours', type=int, default=24,
                         help='Minimum time between successful renewals unless expiry is within 24 hours')
     parser.add_argument('--weekday', type=int, choices=range(1, 8), default=5,
                         help='Local weekday: Monday=1 ... Sunday=7 (default Friday)')
-    parser.add_argument('--hour', type=int, choices=range(24), default=16)
+    parser.add_argument('--hour', type=int, choices=range(24),
+                        help='Local hour (default 14 for daily; 16 for weekly)')
     parser.add_argument('--minute', type=int, choices=range(60), default=0)
     parser.add_argument('--remove', action='store_true', help='Remove only this renewal schedule')
     args = parser.parse_args()
+    if args.hour is None: args.hour = 14 if args.mode == 'daily' else 16
     if args.check_interval < 30: parser.error('--check-interval must be at least 30 seconds')
     if not 1 <= args.minimum_renew_hours <= 168: parser.error('--minimum-renew-hours must be 1..168')
     config_path = args.config.expanduser().resolve()
@@ -92,6 +94,8 @@ def main():
                            'source_repo': str(source_repo), 'source_revision': revision}
     if args.mode == 'connected':
         config['scheduler']['check_interval_seconds'] = args.check_interval
+    elif args.mode == 'daily':
+        config['scheduler'].update(interval_days=1,hour=args.hour,minute=args.minute)
     else:
         config['scheduler'].update(interval_days=7,weekday=args.weekday,hour=args.hour,minute=args.minute)
     save_json(config_path, config)
@@ -110,6 +114,8 @@ def main():
     }
     if args.mode == 'connected':
         plist.update(StartInterval=args.check_interval,RunAtLoad=True)
+    elif args.mode == 'daily':
+        plist['StartCalendarInterval'] = {'Hour':args.hour,'Minute':args.minute}
     else:
         plist['StartCalendarInterval'] = {'Weekday':args.weekday,'Hour':args.hour,'Minute':args.minute}
     # One existing job only: replacing the weekly trigger never duplicates it.

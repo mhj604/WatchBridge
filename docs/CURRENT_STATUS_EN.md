@@ -1,6 +1,6 @@
 # Current versions and remaining work
 
-**2026-11-29: connection-opportunity renewal deployed and renewal completed.** Check reachability/unlock every minute and retry automatically. Skip reissuance for 24 hours after success unless expiration is within a day. App/widget remain 0.5.33 / 67; new expiration is **December 6, 15:22 KST**. The Watch recorded scheduling its completion notice and the phone acknowledged the same new receipt. [Current renewal setup](CONNECTED_RENEWAL_EN.md).
+**2026-11-29: renewal completed; final schedule is daily at 2 PM.** Remove minute polling at the owner's request to reduce battery use. An absent/locked Watch waits until the next day's run. App/widget remain 0.5.33 / 67, expiration **December 6, 15:22 KST**, and both completion receipts remain recorded. [Current renewal setup](DAILY_RENEWAL_EN.md).
 
 **2026-11-25: Watch 0.5.33 / build 67 installed.** Custom notification-content handling and initial foreground snapshots are applied. The new process recorded Bluetooth restoration, connection and authentication without an app-launch command; registration and vehicle settings are preserved. The first OS trigger remains unknown. [Deployment and observation scope](DEPLOYMENT_0.5.33_EN.md).
 
@@ -52,7 +52,7 @@ Version 0.6.22 also includes button-free automatic GATT recovery for the unclaim
 | Documentation version drift | Current guides use this page; historical records are separate. |
 | Connection persistence/recovery | **Physical returns: 3/3 succeeded.** Three controlled radio interruptions and a subsequent ten-minute observation also passed. Investigate any new symptoms using app-owned records while retaining registration. |
 | Multi-hour passcode lock | **Added back to remaining work.** Check whether authentication and new-notification delivery persist or automatically recover after several hours/overnight passcode lock, without opening the app or refreshing. This differs from the ten-minute observation; no additional test has been performed yet. |
-| Free automatic signing renewal | **Connection-opportunity retries applied; renewal succeeded.** One-minute checks with a 24-hour post-success issuance interval. Watch-internet-only renewal without a Mac remains unavailable. [Current setup](CONNECTED_RENEWAL_EN.md). |
+| Free automatic signing renewal | **Daily 2 PM schedule applied; November 29 renewal succeeded.** Absent/locked devices wait until the next day. Watch-internet-only renewal without a Mac remains unavailable. [Current setup](DAILY_RENEWAL_EN.md). |
 | Unexpected main-screen display | **Build 67 installed; initial cause under investigation.** Notification-content handling and initial foreground snapshots are applied. Complete resolution is not established. [Deployment and remaining scope](DEPLOYMENT_0.5.33_EN.md). |
 
 Restoration after OS process termination is an untested reference condition, not a newly discovered fault, and is excluded from the agreed required task list.

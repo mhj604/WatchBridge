@@ -1,5 +1,7 @@
 # Automatic renewal whenever the Mac can reach the Watch
 
+> Superseded by **one daily run at 2 PM** at the owner's subsequent request. The minute schedule below is historical. [Current schedule and command](DAILY_RENEWAL_EN.md).
+
 On 2026-11-29, the owner's Friday-only weekly job was replaced with **one-minute connection checks**. Codex and a manual renewal button are unnecessary. Watch app/widget remain **0.5.33 / build 67**, Android **0.6.23 / code 45**.
 
 ## Behavior

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 — Final schedule: daily at 2 PM
+
+Battery impact was not measured, so negligible impact is not claimed. Replace minute checks with one daily 14:00 invocation as requested. Retry absent/locked devices the next day. Default mode is now `daily`, with no minute timer or additional login run. Preserve the earlier successful renewal, expiration, app and registration. [Current setup](docs/DAILY_RENEWAL_EN.md).
+
 ## 2026-11-29 — Connection-opportunity signing renewal
 
 Replace weekly-only scheduling with login startup and 60-second eligibility checks. Retry unavailable/locked devices and pending installation/notice delivery. Skip reissuance for 24 hours after success unless expiration is within a day. Share the execution lock to avoid interrupting an active renewal; availability checks do not prevent idle sleep. Actual renewal, installation, background launch and both completion receipts succeeded, extending expiry to **December 6, 15:22 KST**. App version, registration and vehicle settings remain intact. [Current setup](docs/CONNECTED_RENEWAL_EN.md).

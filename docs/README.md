@@ -36,7 +36,7 @@
 | 재연결 동작·남은 조건 / Recovery behavior and remaining conditions | [자동 재연결](AUTO_RECONNECT_KO.md) | [Automatic reconnection](AUTO_RECONNECT_EN.md) |
 | 자주 묻는 질문 / Questions | [FAQ](FAQ_KO.md) | [FAQ](FAQ_EN.md) |
 | 빌드·서명·민감한 본문 / Build, signing, sensitive content | [빌드와 설치](BUILD_AND_SETUP.md) | [Build and settings](BUILD_AND_SETUP_EN.md) |
-| 무료 계정 워치 서명 갱신 / Free-account renewal | [Mac 연결 시 자동 갱신](CONNECTED_RENEWAL_KO.md) | [Connection-opportunity renewal](CONNECTED_RENEWAL_EN.md) |
+| 무료 계정 워치 서명 갱신 / Free-account renewal | [매일 오후 2시 갱신](DAILY_RENEWAL_KO.md) | [Daily 2 PM renewal](DAILY_RENEWAL_EN.md) |
 | 케이블 없는 APK 업데이트 / Wireless APK update | [무선 설치](WIRELESS_INSTALL_KO.md) | [Wireless installation](WIRELESS_INSTALL_EN.md) |
 | 마이현대 차량 제어 / Vehicle controls | [위젯 연결과 사용](VEHICLE_CONTROL_KO.md) | [Widget setup and use](VEHICLE_CONTROL_EN.md) |
 | 앱 구조 / Architecture | [구조](ARCHITECTURE.md) | [Architecture](ARCHITECTURE_EN.md) |
